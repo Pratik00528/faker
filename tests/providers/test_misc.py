@@ -759,3 +759,39 @@ class TestMiscProvider:
     def test_sha256(self, faker):
         assert isinstance(faker.sha256(), str)
         assert isinstance(faker.sha256(raw_output=True), bytes)
+
+    def test_boolean_default_distribution(self, faker):
+        results = [faker.boolean() for _ in range(5000)]
+        ratio = sum(results) / len(results)
+        assert 0.45 < ratio < 0.55  # ~50%
+
+    def test_boolean_with_chance_of_getting_true(self, faker):
+        results = [faker.boolean(chance_of_getting_true=80) for _ in range(5000)]
+        ratio = sum(results) / len(results)
+        assert 0.75 < ratio < 0.85  # ~80%
+
+    def test_boolean_with_probability_float(self, faker):
+        results = [faker.boolean(probability=0.8) for _ in range(5000)]
+        ratio = sum(results) / len(results)
+        assert 0.75 < ratio < 0.85  # ~80%
+
+    def test_boolean_with_probability_zero_and_one(self, faker):
+        assert all(faker.boolean(probability=0.0) is False for _ in range(100))
+        assert all(faker.boolean(probability=1.0) is True for _ in range(100))
+
+    def test_boolean_invalid_probability_values(self, faker):
+        with pytest.raises(ValueError):
+            faker.boolean(probability=-0.1)
+        with pytest.raises(ValueError):
+            faker.boolean(probability=1.1)
+
+    def test_boolean_invalid_chance_of_getting_true_values(self, faker):
+        with pytest.raises(ValueError):
+            faker.boolean(chance_of_getting_true=-10)
+        with pytest.raises(ValueError):
+            faker.boolean(chance_of_getting_true=200)
+
+    def test_boolean_conflicting_arguments(self, faker):
+        with pytest.raises(ValueError):
+            faker.boolean(chance_of_getting_true=70, probability=0.7)
+

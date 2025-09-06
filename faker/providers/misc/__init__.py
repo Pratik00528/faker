@@ -27,14 +27,34 @@ DataColumns = List[ColumnSpec]
 
 
 class Provider(BaseProvider):
-    def boolean(self, chance_of_getting_true: int = 50) -> bool:
-        """Generate a random boolean value based on ``chance_of_getting_true``.
-
-        :sample: chance_of_getting_true=25
-        :sample: chance_of_getting_true=50
-        :sample: chance_of_getting_true=75
+    def boolean(self, chance_of_getting_true: int = 50, probability: float | None = None) -> bool:
         """
-        return self.generator.random.randint(1, 100) <= chance_of_getting_true
+        Generate a random boolean value.
+
+        Either ``chance_of_getting_true`` (integer percentage 0-100)
+        or ``probability`` (float 0.0-1.0) may be provided.
+
+        :param chance_of_getting_true: Percentage chance of returning True (default=50).
+        :param probability: Probability of returning True, expressed as a float between 0 and 1.
+        :return: bool
+
+        :raises ValueError: if both parameters are provided, or if values are out of range.
+
+        """
+
+        if probability is not None and chance_of_getting_true != 50:
+            raise ValueError(
+                "Use either 'chance_of_getting_true' or 'probability', not both."
+            )
+
+        if probability is not None:
+            if not 0.0 <= probability <= 1.0:
+                raise ValueError("'probability' must be between 0 and 1.")
+            return self.generator.random.random() < probability
+
+        if not 0 <= chance_of_getting_true <= 100:
+            raise ValueError("'chance_of_getting_true' must be between 0 and 100.")
+        return self.generator.random.randint(1, 100) <= chance_of_getting_true        
 
     def null_boolean(self) -> Optional[bool]:
         """Generate ``None``, ``True``, or ``False``, each with equal probability."""
